@@ -2,18 +2,15 @@
 import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import {supabase} from '@/lib/supabase';
-import demoCatalog from '@/lib/demo-catalog.json';
 
 const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n||0);
 const labels:Record<string,string>={all:'Shop All',products:'All Products',categories:'Categories','new-arrivals':'New Arrivals','best-sellers':'Best Sellers',trending:'Trending',deals:'Deals',brands:'Brands'};
-const fallbackGroups:Record<string,number[]>={all:[0,1,2,3,4,5],products:[0,1,2,3,4,5],categories:[0,1,2,3,4,5],'new-arrivals':[6,7,8,9,10,11],'best-sellers':[12,13,14,15,16,17],trending:[18,19,20,21,22,23],deals:[0,1,2,3,4,5],brands:[23,24,25,26,27,28]};
-
 export function StoreProductListing({mode='all'}:{mode?:string}){
  const [rows,setRows]=useState<any[]>([]),[loading,setLoading]=useState(true),[query,setQuery]=useState(''),[sort,setSort]=useState('newest'),[page,setPage]=useState(1),[total,setTotal]=useState(0),[error,setError]=useState('');
  const catalogueMode=mode==='shop'?'all':mode;const limit=12,title=labels[mode]||'All Products',totalPages=Math.max(1,Math.ceil(total/limit));
  useEffect(()=>{setPage(1)},[mode,query,sort]);
  useEffect(()=>{let live=true;setLoading(true);setError('');
-  if(!supabase){const demo=(demoCatalog as any[]);let picked=(fallbackGroups[mode]||fallbackGroups.all).map(i=>demo[i]).filter(Boolean);const term=query.toLowerCase();picked=picked.filter(p=>(p.name+' '+(p.short_description||'')+' '+(p.category||'')).toLowerCase().includes(term));if(sort==='price-asc')picked.sort((a,b)=>a.price-b.price);if(sort==='price-desc')picked.sort((a,b)=>b.price-a.price);if(live){setRows(picked.slice((page-1)*limit,page*limit));setTotal(picked.length);setLoading(false)}return()=>{live=false}}
+  if(!supabase){setRows([]);setTotal(0);setError('The live catalogue is not configured. Product prices and stock cannot be verified until the store database is connected.');setLoading(false);return()=>{live=false}}
   const params=new URLSearchParams({mode:catalogueMode,q:query,sort,page:String(page),limit:String(limit)});
   fetch('/api/catalog?'+params.toString(),{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Unable to load products');if(live){setRows(d.products||[]);setTotal(d.total||0)}}).catch(e=>{if(live){setRows([]);setTotal(0);setError(e.message||'Catalogue unavailable')}}).finally(()=>{if(live)setLoading(false)});
   return()=>{live=false};
