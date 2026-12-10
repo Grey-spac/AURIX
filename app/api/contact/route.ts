@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   const phone = String(body?.phone || '').trim();
   const topic = String(body?.topic || '');
   const message = String(body?.message || '').trim();
-  const privacyAccepted = body?.privacyAccepted === true;
+  const privacyNoticeAcknowledged = body?.privacyNoticeAcknowledged === true;
 
   if (
     name.length < 2 || name.length > 100 ||
@@ -53,9 +53,9 @@ export async function POST(req: Request) {
     phone.length > 30 ||
     !allowedTopics.has(topic) ||
     message.length < 10 || message.length > 3000 ||
-    !privacyAccepted
+    !privacyNoticeAcknowledged
   ) {
-    return NextResponse.json({ error: 'Please check the form fields and confirm the Privacy Notice.' }, { status: 400, headers: noStore });
+    return NextResponse.json({ error: 'Please check the form fields and acknowledge the Privacy Notice.' }, { status: 400, headers: noStore });
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
       topic,
       message,
       privacy_notice_version: '2026-12-10',
-      privacy_notice_accepted_at: new Date().toISOString(),
+      privacy_notice_acknowledged_at: new Date().toISOString(),
       status: 'new',
     });
     if (error) throw error;
