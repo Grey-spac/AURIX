@@ -45,9 +45,9 @@
         <small>No optional analytics or advertising tags are currently installed on this storefront.</small>
       </div>
       <div class="aurix-consent-actions">
-        <button type="button" class="aurix-consent-button aurix-consent-button--quiet" data-aurix-action="reject">Reject optional</button>
-        <button type="button" class="aurix-consent-button aurix-consent-button--quiet" data-aurix-action="customize">Customize</button>
-        <button type="button" class="aurix-consent-button aurix-consent-button--primary" data-aurix-action="accept">Accept all</button>
+        <button type="button" class="aurix-consent-button" data-aurix-action="reject">Reject optional</button>
+        <button type="button" class="aurix-consent-button" data-aurix-action="customize">Customize</button>
+        <button type="button" class="aurix-consent-button" data-aurix-action="accept">Accept all</button>
       </div>
     </section>
 
@@ -75,8 +75,8 @@
         </div>
         <p class="aurix-preferences-note">Your selection is saved in this browser. Selecting a category records your preference; it does not activate an integration that is not installed.</p>
         <div class="aurix-preferences-actions">
-          <button type="button" class="aurix-consent-button aurix-consent-button--quiet" data-aurix-action="reject">Reject optional</button>
-          <button type="button" class="aurix-consent-button aurix-consent-button--primary" data-aurix-action="save">Save my choices</button>
+          <button type="button" class="aurix-consent-button" data-aurix-action="reject">Reject optional</button>
+          <button type="button" class="aurix-consent-button" data-aurix-action="save">Save my choices</button>
         </div>
       </section>
     </div>`;
@@ -165,7 +165,30 @@
   });
 
   document.addEventListener('keydown', (event) => {
-    if (!backdrop.hidden && event.key === 'Escape') closePreferences();
+    if (backdrop.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closePreferences();
+      return;
+    }
+    if (event.key === 'Tab') {
+      const focusable = [...dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => element.getClientRects().length > 0);
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
   });
 
   if (footerSettingsLink) {
