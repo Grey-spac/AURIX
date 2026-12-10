@@ -85,7 +85,7 @@ This is a source-code improvement and implementation checklist, not a legal opin
 
 ### Code changes in the hardening branch
 
-- Removed the shared storefront's hard-coded sample catalogue and the product-detail fallback to `lib/demo-catalog.json`. If the public catalogue is not configured, the site now reports that live products cannot be verified rather than showing invented names, prices, discounts or stock.
+- Removed the hard-coded sample catalogue fallbacks from the homepage, Shop/collection listings and product-detail pages, and deleted the unused `lib/demo-catalog.json` file. If the public catalogue is not configured, these pages now report that live products cannot be verified rather than showing invented names, prices, discounts or stock.
 - Versioned the browser consent record to `aurix-consent-v3`. Earlier v1/v2 bundled advertising choices are not silently converted into permission for the newly separate personalised-advertising purpose; visitors are asked again.
 - Split the consent controls into Analytics, Advertising measurement and Personalised advertising. Google Consent Mode maps `analytics_storage`, `ad_storage`, `ad_user_data` and `ad_personalization` to those choices; `personalization_storage` remains denied. GTM is only loaded after all three optional choices because the tag container's actual contents are not available for this source review.
 - Moved Google Consent Mode denied defaults to a Next.js `beforeInteractive` head script, before the client consent manager and any optional tag loader.
