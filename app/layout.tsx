@@ -8,6 +8,10 @@ export const dynamic = "force-dynamic";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://aurix-space-aurix25.vercel.app").replace(/\/+$/, "");
 const isProductionDeployment = process.env.VERCEL_ENV === "production";
+const structuredData = JSON.stringify([
+  { "@context": "https://schema.org", "@type": "Organization", name: "AURIX", url: siteUrl, logo: siteUrl + "/brand/aurix-logo.png" },
+  { "@context": "https://schema.org", "@type": "WebSite", name: "AURIX", url: siteUrl, inLanguage: "en-IN" },
+]).replace(/</g, "\\u003c");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -44,6 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en-IN" data-theme="light">
       <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
         {marketing.verificationTags.map((tag, index) => (
           <meta key={tag.name + "-" + index} name={tag.name} content={tag.content} />
         ))}
