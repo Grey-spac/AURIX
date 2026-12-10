@@ -1,5 +1,5 @@
 /** Normalize product and brand image references for the storefront. */
-export function resolveImageSrc(value: unknown, fallback = "/brand/aurix-icon.png"): string {
+export function resolveImageSrc(value: unknown, fallback = "/legacy/assets/aurix-icon.png"): string {
   const candidate =
     typeof value === "string"
       ? value
@@ -20,5 +20,5 @@ export function resolveImageSrc(value: unknown, fallback = "/brand/aurix-icon.pn
   return src.startsWith("/") ? src : "/" + src.replace(/^\.\//, "");
 }
 
-export const AURIX_LOGO_SRC = "/brand/aurix-logo.png";
-export const AURIX_ICON_SRC = "/brand/aurix-icon.png";
+export const AURIX_LOGO_SRC = "/legacy/assets/aurix-logo.png";
+export const AURIX_ICON_SRC = "/legacy/assets/aurix-icon.png";
