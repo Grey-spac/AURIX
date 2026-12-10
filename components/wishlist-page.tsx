@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import {resolveImageSrc,AURIX_ICON_SRC} from '@/lib/media';
 
 type Product = {
   id: string;
@@ -99,7 +100,7 @@ export function WishlistPage() {
       return;
     }
     const image = Array.isArray(product.images) ? product.images[0] : '';
-    const imageUrl = typeof image === 'string' ? image : (image as any)?.url || (image as any)?.image_url || '';
+    const imageUrl = resolveImageSrc(image);
     const found = rows.find((row) => row.slug === product.slug && !row.variant_id && !row.variant);
     if (found) {
       if (Number(found.quantity) >= Math.min(20, stock)) {
@@ -134,7 +135,7 @@ export function WishlistPage() {
         const imageUrl = typeof image === 'string' ? image : (image as any)?.url || (image as any)?.image_url || '';
         return <article className="wishlist-item glass" key={item.product_id}>
           <Link className="wishlist-item-image" href={'/product/' + product.slug}>
-            {imageUrl ? <img src={imageUrl} alt={product.name} /> : <span>♡</span>}
+            {imageUrl ? <img src={imageUrl} alt={product.name} onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=AURIX_ICON_SRC;}} /> : <span>♡</span>}
           </Link>
           <div className="wishlist-item-info">
             <span className="product-category">{product.category?.name || 'AURIX selection'}</span>
