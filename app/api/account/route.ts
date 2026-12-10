@@ -32,7 +32,7 @@ export async function GET(req: Request) {
     ]);
     if (profileError) throw profileError;
     if (customerError) throw customerError;
-    const { data: optionalProfile, error: optionalProfileError } = await db.from('profiles').select('date_of_birth,gender,interests,personalization_consent,location_city,location_state,location_country').eq('id', user.id).maybeSingle();
+    const { data: optionalProfile, error: optionalProfileError } = await db.from('profiles').select('gender,interests,personalization_consent,location_city,location_state,location_country').eq('id', user.id).maybeSingle();
     const profileEnhancementsAvailable = !optionalProfileError;
     if (optionalProfileError && !['42703','PGRST204','PGRST205'].includes(optionalProfileError.code || '')) throw optionalProfileError;
     let addresses: any[] = [];
@@ -59,12 +59,11 @@ export async function PUT(req: Request) {
     const body = await req.json();
     const name = String(body.name || '').trim();
     const phone = String(body.phone || '').trim();
-    const dateOfBirth = body.dateOfBirth ? String(body.dateOfBirth) : null;
     const gender = body.gender ? String(body.gender) : null;
     const allowedInterests = ['Fashion','Electronics','Home & Living','Kitchen','Beauty & Care','Fitness','Books','Accessories'];
     const interests = Array.isArray(body.interests) ? [...new Set(body.interests.map((x:any)=>String(x).trim()).filter((x:string)=>allowedInterests.includes(x)))].slice(0,8) : [];
     const personalizationConsent = body.personalizationConsent === true;
-    if (name.length < 2 || name.length > 100 || !/^\+?[0-9\s()-]{8,22}$/.test(phone) || (dateOfBirth && (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || dateOfBirth > new Date().toISOString().slice(0,10))) || (gender && !['female','male','transgender','other'].includes(gender))) {
+    if (name.length < 2 || name.length > 100 || !/^\+?[0-9\s()-]{8,22}$/.test(phone) || (gender && !['female','male','transgender','other'].includes(gender))) {
       return NextResponse.json({ error: 'Enter a valid name, phone number and profile details.' }, { status: 400 });
     }
 
@@ -73,11 +72,11 @@ export async function PUT(req: Request) {
     });
     if (profileError) throw profileError;
 
-    const { error: optionalSchemaError } = await db.from('profiles').select('date_of_birth').eq('id', user.id).maybeSingle();
+    const { error: optionalSchemaError } = await db.from('profiles').select('gender').eq('id', user.id).maybeSingle();
     const profileEnhancementsAvailable = !optionalSchemaError;
     if (optionalSchemaError && !['42703','PGRST204','PGRST205'].includes(optionalSchemaError.code || '')) throw optionalSchemaError;
     if (profileEnhancementsAvailable) {
-      const { error } = await db.from('profiles').update({ date_of_birth: dateOfBirth, gender, interests: personalizationConsent ? interests : [], personalization_consent: personalizationConsent, updated_at: new Date().toISOString() }).eq('id', user.id);
+      const { error } = await db.from('profiles').update({ gender, interests: personalizationConsent ? interests : [], personalization_consent: personalizationConsent, updated_at: new Date().toISOString() }).eq('id', user.id);
       if (error) throw error;
     }
 
