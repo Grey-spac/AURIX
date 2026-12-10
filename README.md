@@ -10,7 +10,7 @@ Responsive dark glassmorphism storefront, 30 SVG demo products, cart, Supabase A
 
 ## Checkout
 
-UPI checkout opens a UPI app using the selected VPA and sends an order request to AURIX on WhatsApp. The order remains pending until the business manually confirms payment. COD sends the order request to WhatsApp for confirmation. There is no payment gateway, automatic payment verification, or server-side order database yet. Do not treat a screenshot or customer's message as proof of payment; verify the transaction in the bank/UPI app.
+Checkout is disabled in this repository's preview mode. Product names, artwork and prices are samples, not live inventory or offers for sale. The preview has no checkout form, payment flow, WhatsApp order handoff, server-side order database or newsletter subscription. Do not accept orders or submit the sample catalogue to Google Merchant Center until real product data, payment processing, shipping and returns/refund terms are configured.
 
 ## Sign in
 
@@ -24,3 +24,12 @@ Replace the 30 demo entries in `app.js` and their inline SVG illustrations as ne
 
 The project can be deployed as a static Vercel site. The GitHub connector currently has read-only access to `Grey-spac/AURIX`; publishing to that repo or its Vercel domain requires write access to the repository and the correct Vercel project/team scope.
 
+
+
+## Privacy and launch readiness
+
+- The privacy banner records optional analytics and advertising preferences in browser local storage. Both categories are off by default. This repository currently installs no optional analytics or advertising tags.
+- The shopping bag, demo catalogue and privacy choices are stored in the browser. No server-side order or newsletter database is connected.
+- The storefront is a preview: product names, artwork and prices are illustrative. Checkout and purchases are disabled until real products, prices, payment, shipping and refund information are configured.
+- Before production, confirm the actual data purposes, data processors, grievance contact, retention/deletion schedule and any parental-consent controls; have the final privacy notice and terms reviewed against the real business process.
+- Do not submit this demo catalogue to Google Merchant Center. Replace sample products/prices and publish actual shipping, returns and refund terms first.
