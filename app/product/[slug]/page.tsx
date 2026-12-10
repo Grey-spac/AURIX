@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     : undefined;
 
   return {
-    title: `${title} | AURIX`,
+    title,
     description,
     alternates: { canonical: `/product/${encodeURIComponent(slug)}` },
     openGraph: {
