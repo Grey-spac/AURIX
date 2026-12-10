@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://aurix-space-aurix25.vercel.app").replace(/\/+$/, "");
 const isProductionDeployment = process.env.VERCEL_ENV === "production";
 const structuredData = JSON.stringify([
-  { "@context": "https://schema.org", "@type": "Organization", name: "AURIX", url: siteUrl, logo: siteUrl + "/brand/aurix-logo.png" },
+  { "@context": "https://schema.org", "@type": "Organization", name: "AURIX", url: siteUrl, logo: siteUrl + "/legacy/assets/aurix-logo.png" },
   { "@context": "https://schema.org", "@type": "WebSite", name: "AURIX", url: siteUrl, inLanguage: "en-IN" },
 ]).replace(/</g, "\\u003c");
 
@@ -21,9 +21,9 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "AURIX", statusBarStyle: "default" },
   icons: {
-    icon: [{ url: "/brand/aurix-favicon.png?v=20261210", type: "image/png", sizes: "512x512" }, { url: "/favicon.svg", type: "image/svg+xml" }],
-    shortcut: "/brand/aurix-favicon.png?v=20261210",
-    apple: [{ url: "/brand/aurix-icon.png?v=20261210", sizes: "512x512", type: "image/png" }],
+    icon: [{ url: "/legacy/assets/aurix-icon.png?v=20261210", type: "image/png", sizes: "512x512" }],
+    shortcut: "/legacy/assets/aurix-icon.png?v=20261210",
+    apple: [{ url: "/legacy/assets/aurix-icon.png?v=20261210", sizes: "512x512", type: "image/png" }],
   },
   openGraph: {
     title: "AURIX | Thoughtful Finds for Everyday",
