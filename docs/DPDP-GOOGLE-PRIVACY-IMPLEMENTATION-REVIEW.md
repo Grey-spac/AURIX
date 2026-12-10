@@ -120,3 +120,23 @@ Primary instruments:
 - Review all business claims, actual prices/stock, shipping serviceability, returns/refunds, order/payment behavior and Supabase environment configuration before enabling production commerce.
 
 The existing Vercel project `aurix-space` was confirmed linked to `Aurix-Space/Aurix`, not `Grey-spac/AURIX`. A preview of this repository must use an explicit Git source or a corrected Vercel Git link. The repo requires Node `22.x`; the existing Vercel project reported Node `26.x`, so use Node `22.x` for the preview build. No production deployment or database migration is performed by this commit.
+
+
+## 5. Follow-up implementation on `privacy/dpdp-hardening`
+
+The following source changes are proposed in a separate pull request and are not live until reviewed, merged, deployed and configured:
+
+- Removed full date of birth from the customer account UI and account API reads/writes.
+- Added a database migration to drop `profiles.date_of_birth`, reducing retained profile data. Review backups and any other stores before treating historic DOB copies as erased.
+- Added an adult-only registration self-declaration. It is explicitly a self-declaration, not independent age verification; it must not be described as verified age assurance or as a complete child-protection solution.
+- Replaced the contact form's `mailto:` hand-off with a same-origin server endpoint that validates inputs, requires a purpose-limited privacy acknowledgement, includes a honeypot, applies a per-email submission cap, and stores enquiries in a table inaccessible to public browser roles.
+- Added a Supabase migration for restricted contact-enquiry storage.
+
+### Deployment and operational prerequisites
+
+1. Apply the new migrations to the actual AURIX Supabase project before enabling the new contact endpoint.
+2. Confirm `NEXT_PUBLIC_SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY` are configured in the target Vercel project; never expose the secret key to client bundles.
+3. Confirm the support team has a secure operational way to access and respond to contact inquiries. The form currently stores submissions; it does not send email notifications.
+4. Define and automate a documented retention period for contact inquiries and consent receipts. The new contact migration does not schedule automatic deletion.
+5. The adult-only checkbox is a self-declaration only. A stronger age-assurance solution and legal review are still required before claiming that child access is reliably prevented.
+6. Confirm that this repository is the actual Vercel production source. The Vercel project previously inspected was linked to a different GitHub repository (`Aurix-Space/Aurix`), not this repository.
