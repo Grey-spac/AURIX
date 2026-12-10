@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function CookiePolicy() {
   return <StoreShell>
-    <div className="page-hero glass"><div><span className="eyebrow">✦ YOUR PREFERENCES</span><h1>Cookie Policy</h1><p>Understand essential browser storage and control optional measurement technologies.</p><small>Last updated: 10 December 2026</small></div><img src="/brand/aurix-icon.png" alt="AURIX" /></div>
+    <div className="page-hero glass"><div><span className="eyebrow">✦ YOUR PREFERENCES</span><h1>Cookie Policy</h1><p>Understand essential browser storage and control optional measurement technologies.</p><small>Last updated: 10 December 2026</small></div><img src="/brand/aurix-icon.png?v=20261210" alt="AURIX" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src="/favicon.svg";}} /></div>
     <article className="content-panel glass legal-content">
       <p>AURIX currently uses first-party browser storage as well as optional third-party measurement tags. Not every browser-storage item is technically a cookie, but this policy covers cookies and similar technologies such as local storage and session storage.</p>
 
