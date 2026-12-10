@@ -4410,3 +4410,11 @@ button, input, select, textarea { max-width: 100%; }
   .link-card-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Brand assets: keep the real logo visible and provide a readable fallback. */
+.aurix-site .brand{min-width:88px;align-items:center}
+.aurix-site .brand img{display:block!important;max-width:150px;height:auto;max-height:48px;object-fit:contain;object-position:left center}
+.aurix-site .brand .brand-text-fallback{display:inline-flex;align-items:center;font-family:var(--display,Arial,sans-serif);font-size:20px;font-weight:800;letter-spacing:.16em;color:var(--gold,#d5a64f)}
+.aurix-site .brand .brand-text-fallback[hidden]{display:none!important}
+.aurix-site .footer-brand img{display:block;max-width:190px;max-height:72px;width:auto;height:auto;object-fit:contain}
+.aurix-site .story>img,.aurix-site .page-hero>img{object-fit:contain}
