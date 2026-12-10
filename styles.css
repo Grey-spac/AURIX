@@ -86,3 +86,52 @@
 @media (prefers-reduced-motion: reduce) {
   .aurix-switch > span:first-of-type, .aurix-switch > span:first-of-type::before { transition: none; }
 }
+
+
+/* Preview-safe controls and status messaging */
+.quick-add-disabled {
+  display: grid;
+  place-items: center;
+  min-width: 54px;
+  width: auto;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #e7d4a8;
+  border-radius: 18px;
+  background: #fff8e7;
+  color: #74520c;
+  font: 700 8px var(--sans);
+  letter-spacing: .08em;
+}
+.cart-trigger:disabled,
+#place-order-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  filter: grayscale(.25);
+}
+.newsletter-unavailable {
+  align-self: center;
+  max-width: 420px;
+  padding: 14px 16px;
+  border: 1px solid #e4d8bd;
+  border-radius: 9px;
+  background: #fffaf0;
+  color: #655735;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.aurix-consent-actions .aurix-consent-button,
+.aurix-preferences-actions .aurix-consent-button {
+  min-width: 118px;
+  background: #fff;
+  border: 1px solid #cfc5ad;
+  color: #3b3426;
+}
+.aurix-consent-actions .aurix-consent-button:hover,
+.aurix-preferences-actions .aurix-consent-button:hover {
+  background: #f7f3e9;
+  border-color: #aa8c4a;
+}
+@media(max-width:700px) {
+  .aurix-consent-actions .aurix-consent-button { min-width:0; }
+}
