@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const rawDescription = data?.short_description || data?.description || "Review product information, price and availability at AURIX.";
     const description = String(rawDescription).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
     const firstImage = Array.isArray(data?.images)
-      ? data.images.map((item: any) => typeof item === "string" ? item : item?.url).find((item: unknown) => typeof item === "string" && /^(https:\/\/|\/)/.test(item))
+      ? data.images.map((item: any) => typeof item === "string" ? item : item?.url || item?.image_url || item?.src).find((item: unknown) => typeof item === "string" && /^(https:\/\/|\/)/.test(item))
       : undefined;
 
     return {
