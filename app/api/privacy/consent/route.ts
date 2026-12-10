@@ -7,6 +7,8 @@ const noStore = { "Cache-Control": "no-store, private, max-age=0" };
 
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
+  if (!origin) return NextResponse.json({ error: "A same-origin request is required." }, { status: 403, headers: noStore });
+  if (Number(req.headers.get("content-length") || 0) > 8192) return NextResponse.json({ error: "Request is too large." }, { status: 413, headers: noStore });
   if (origin) {
     try {
       if (new URL(origin).host !== new URL(req.url).host) {
