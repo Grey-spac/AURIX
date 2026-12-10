@@ -8,26 +8,21 @@ import type { PublicMarketingRuntime } from "@/lib/marketing-runtime";
 type Consent = {
   analytics: boolean;
   advertising: boolean;
+  personalizedAdvertising: boolean;
   updatedAt: string;
-  policyVersion: 2;
+  policyVersion: 3;
 };
-type ConsentDraft = Pick<Consent, "analytics" | "advertising">;
+type ConsentDraft = Pick<Consent, "analytics" | "advertising" | "personalizedAdvertising">;
 type ConsentView = "banner" | "preferences" | null;
 
-const STORAGE_KEY = "aurix-consent-v2";
-const LEGACY_STORAGE_KEY = "aurix-consent-v1";
-const DENIED: ConsentDraft = { analytics: false, advertising: false };
+const STORAGE_KEY = "aurix-consent-v3";
+const DENIED: ConsentDraft = { analytics: false, advertising: false, personalizedAdvertising: false };
 
 function readConsent(value: unknown): Consent | null {
   if (!value || typeof value !== "object") return null;
   const candidate = value as Record<string, unknown>;
-  if (typeof candidate.analytics !== "boolean" || typeof candidate.advertising !== "boolean") return null;
-  return {
-    analytics: candidate.analytics,
-    advertising: candidate.advertising,
-    updatedAt: typeof candidate.updatedAt === "string" ? candidate.updatedAt : new Date(0).toISOString(),
-    policyVersion: 2,
-  };
+  if (candidate.policyVersion !== 3 || typeof candidate.analytics !== "boolean" || typeof candidate.advertising !== "boolean" || typeof candidate.personalizedAdvertising !== "boolean" || typeof candidate.updatedAt !== "string" || !Number.isFinite(Date.parse(candidate.updatedAt))) return null;
+  return { analytics: candidate.analytics, advertising: candidate.advertising, personalizedAdvertising: candidate.advertising && candidate.personalizedAdvertising, updatedAt: candidate.updatedAt, policyVersion: 3 };
 }
 
 function consentMode(draft: ConsentDraft) {
@@ -35,13 +30,10 @@ function consentMode(draft: ConsentDraft) {
     analytics_storage: draft.analytics ? "granted" : "denied",
     ad_storage: draft.advertising ? "granted" : "denied",
     ad_user_data: draft.advertising ? "granted" : "denied",
-    ad_personalization: draft.advertising ? "granted" : "denied",
-    // Personalisation has a separate opt-in in the account profile and is not
-    // inferred from acceptance of advertising measurement.
+    ad_personalization: draft.advertising && draft.personalizedAdvertising ? "granted" : "denied",
     personalization_storage: "denied",
   };
 }
-
 function clearFirstPartyCookies(prefixes: string[]) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   const host = window.location.hostname;
@@ -96,7 +88,7 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
 
   useEffect(() => {
     const openPreferences = () => {
-      setDraft(consent ? { analytics: consent.analytics, advertising: consent.advertising } : DENIED);
+      setDraft(consent ? { analytics: consent.analytics, advertising: consent.advertising, personalizedAdvertising: consent.personalizedAdvertising } : DENIED);
       setView("preferences");
     };
     window.addEventListener("aurix-open-privacy-settings", openPreferences);
@@ -106,33 +98,20 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = readConsent(JSON.parse(saved));
-        if (parsed) {
-          setConsent(parsed);
-          setDraft({ analytics: parsed.analytics, advertising: parsed.advertising });
-          return;
-        }
+      const parsed = saved ? readConsent(JSON.parse(saved)) : null;
+      if (parsed) {
+        setConsent(parsed);
+        setDraft({ analytics: parsed.analytics, advertising: parsed.advertising, personalizedAdvertising: parsed.personalizedAdvertising });
+        return;
       }
-
-      // Migrate the earlier consent record without changing the visitor's previous choice.
-      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacy) {
-        const parsed = readConsent(JSON.parse(legacy));
-        if (parsed) {
-          const migrated = { ...parsed, updatedAt: new Date().toISOString() };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-          setConsent(migrated);
-          setDraft({ analytics: migrated.analytics, advertising: migrated.advertising });
-          return;
-        }
-      }
+      // v1/v2 bundled measurement and personalisation; ask again for separate-purpose consent.
+      localStorage.removeItem("aurix-consent-v1");
+      localStorage.removeItem("aurix-consent-v2");
     } catch {
       // If browser storage is unavailable or corrupt, ask for a fresh choice in this session.
     }
     setView("banner");
   }, []);
-
   useEffect(() => {
     if (!consent) return;
     window.dataLayer = window.dataLayer || [];
@@ -152,7 +131,9 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
     }
 
     // GTM is treated as advertising-controlled because its container may contain ad tags.
-    if (consent.advertising && config.googleTagManager && !document.getElementById("aurix-dynamic-gtm")) {
+    // The tag-container contents are operator-managed and have not been independently inspected.
+    // Keep this mixed-purpose execution path behind every optional category.
+    if (consent.analytics && consent.advertising && consent.personalizedAdvertising && config.googleTagManager && !document.getElementById("aurix-dynamic-gtm")) {
       window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
       const script = document.createElement("script");
       script.id = "aurix-dynamic-gtm";
@@ -245,7 +226,7 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
       if (consent.advertising && allowed.meta_enabled && config.metaPixel && window.fbq) {
         window.fbq("track", metaNames[eventName] || eventName, clean, { eventID: eventId });
       }
-      if (consent.advertising && config.googleTagManager) {
+      if (consent.analytics && consent.advertising && consent.personalizedAdvertising && config.googleTagManager) {
         window.dataLayer?.push({ event: "aurix_" + eventName, ...clean });
       }
       return eventId;
@@ -268,41 +249,36 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
       page_location: pageLocation,
       page_title: document.title,
     });
-    if (consent.advertising && config.googleTagManager) {
+    if (consent.analytics && consent.advertising && consent.personalizedAdvertising && config.googleTagManager) {
       window.dataLayer?.push({ event: "aurix_page_view", page_path: pathname });
     }
   }, [pathname, consent, config.ga4, config.googleTagManager, config.metaPixel]);
 
   function saveChoices(next: ConsentDraft) {
-    const saved: Consent = { ...next, updatedAt: new Date().toISOString(), policyVersion: 2 };
-    // Withdrawals should also clear common first-party identifiers where possible.
-    // Third-party cookies and GTM custom storage still require vendor/container review.
-    if (consent?.analytics && !next.analytics) clearFirstPartyCookies(["_ga", "_gid", "_gat", "_gac_", "AMP_"]);
-    if (consent?.advertising && !next.advertising) clearFirstPartyCookies(["_gcl_", "_fbp", "_fbc"]);
+    const normalized: ConsentDraft = { ...next, personalizedAdvertising: next.advertising && next.personalizedAdvertising };
+    const saved: Consent = { ...normalized, updatedAt: new Date().toISOString(), policyVersion: 3 };
+    if (consent?.analytics && !normalized.analytics) clearFirstPartyCookies(["_ga", "_gid", "_gat", "_gac_", "AMP_"]);
+    if (consent?.advertising && !normalized.advertising) clearFirstPartyCookies(["_gcl_", "_fbp", "_fbc"]);
     window.gtag?.("consent", "update", consentMode(saved));
     let persisted = false;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      localStorage.removeItem("aurix-consent-v1");
+      localStorage.removeItem("aurix-consent-v2");
       persisted = true;
     } catch {
       // Keep the current session preference even where persistent storage is blocked.
     }
-
     const revokedPreviouslyGrantedChoice =
-      (consent?.analytics === true && next.analytics === false) ||
-      (consent?.advertising === true && next.advertising === false);
-
+      (consent?.analytics === true && !normalized.analytics) ||
+      (consent?.advertising === true && !normalized.advertising) ||
+      (consent?.personalizedAdvertising === true && !normalized.personalizedAdvertising);
     setConsent(saved);
-    setDraft(next);
+    setDraft(normalized);
     setView(null);
-
-    // A third-party script that has already executed cannot be reliably unloaded by
-    // removing its script element. A full reload applies the stored denied state before
-    // optional tags can be injected again. Only reload when the new choice was persisted.
+    // Reload after a persisted withdrawal so denied defaults run before optional tags.
     if (persisted && revokedPreviouslyGrantedChoice) window.location.reload();
   }
-
   function closePreferences() {
     setView(consent ? null : "banner");
   }
@@ -363,7 +339,7 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
       <section ref={preferencesRef} className="aurix-consent-panel aurix-consent-preferences glass" role="dialog" aria-modal="true" aria-labelledby="aurix-consent-title" tabIndex={-1}>
         <button className="aurix-consent-close" type="button" onClick={closePreferences} aria-label="Close privacy preferences">×</button>
         <div className="aurix-consent-heading"><span className="aurix-consent-mark" aria-hidden="true">✦</span><div><strong id="aurix-consent-title">Privacy preferences</strong><small>AURIX · YOUR CONTROL, YOUR CHOICE</small></div></div>
-        <p className="aurix-consent-copy">Choose which optional technologies AURIX may use. Essential storage is always active because the store needs it to provide the service you request. Optional analytics and advertising remain off unless you enable them.</p>
+        <p className="aurix-consent-copy">Choose each optional purpose separately. Essential storage supports the cart, sign-in and security. Analytics measures site use; advertising measurement records campaign and conversion activity; personalised advertising allows supported advertising services to use activity to tailor ads.</p>
         <div className="aurix-consent-category">
           <div><strong>Essential storage</strong><p>Cart continuity, account/session security and remembering your privacy choice.</p></div>
           <span className="aurix-consent-always">Always active</span>
@@ -374,12 +350,16 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
         </label>
         <label className="aurix-consent-category aurix-consent-toggle">
           <span><strong>Advertising and measurement</strong><small>Allows configured Google Ads, Google Tag Manager and Meta marketing technologies to measure campaigns and conversions.</small></span>
-          <input type="checkbox" checked={draft.advertising} onChange={(event) => setDraft((old) => ({ ...old, advertising: event.target.checked }))} />
+          <input type="checkbox" checked={draft.advertising} onChange={(event) => setDraft((old) => ({ ...old, advertising: event.target.checked, personalizedAdvertising: event.target.checked ? old.personalizedAdvertising : false }))} />
         </label>
-        <div className="aurix-consent-actions">
+        <label className="aurix-consent-category aurix-consent-toggle">
+  <span><strong>Personalised advertising</strong><small>Allows Google advertising services to use permitted activity for ad personalisation. This choice is available only when advertising measurement is enabled.</small></span>
+  <input type="checkbox" checked={draft.advertising && draft.personalizedAdvertising} disabled={!draft.advertising} onChange={(event) => setDraft((old) => ({ ...old, personalizedAdvertising: event.target.checked }))} />
+</label>
+<div className="aurix-consent-actions">
           <button className="btn" type="button" onClick={() => saveChoices(DENIED)}>Reject optional</button>
           <button className="btn" type="button" onClick={() => saveChoices(draft)}>Save choices</button>
-          <button className="btn gold" type="button" onClick={() => saveChoices({ analytics: true, advertising: true })}>Accept all</button>
+          <button className="btn gold" type="button" onClick={() => saveChoices({ analytics: true, advertising: true, personalizedAdvertising: true })}>Accept all</button>
         </div>
         <p className="aurix-consent-links"><Link href="/privacy-policy">Privacy notice</Link><span>·</span><Link href="/cookie-policy">Cookie policy</Link></p>
       </section>
@@ -389,11 +369,11 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
   if (view === "banner") {
     return <aside className="aurix-consent-panel aurix-consent-banner glass" role="dialog" aria-modal="false" aria-labelledby="aurix-consent-banner-title">
       <div className="aurix-consent-heading"><span className="aurix-consent-mark" aria-hidden="true">✦</span><div><strong id="aurix-consent-banner-title">Your privacy choices</strong><small>AURIX · YOUR CONTROL, YOUR CHOICE</small></div></div>
-      <p className="aurix-consent-copy">Essential storage keeps the store working. Optional analytics and advertising technologies are off until you choose. You can change your choice later from <b>Cookie preferences</b> in the footer.</p>
+      <p className="aurix-consent-copy">Essential storage keeps the store working. Analytics, advertising measurement and personalised advertising are optional and remain off until you choose. You can change your choices later from <b>Cookie preferences</b> in the footer.</p>
       <div className="aurix-consent-actions">
         <button className="btn" type="button" onClick={() => saveChoices(DENIED)}>Reject optional</button>
         <button className="btn" type="button" onClick={() => { setDraft(DENIED); setView("preferences"); }}>Customize</button>
-        <button className="btn gold" type="button" onClick={() => saveChoices({ analytics: true, advertising: true })}>Accept all</button>
+        <button className="btn gold" type="button" onClick={() => saveChoices({ analytics: true, advertising: true, personalizedAdvertising: true })}>Accept all</button>
       </div>
       <p className="aurix-consent-links"><Link href="/privacy-policy">Privacy notice</Link><span>·</span><Link href="/cookie-policy">Cookie policy</Link></p>
     </aside>;

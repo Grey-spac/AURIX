@@ -4,75 +4,13 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {navGroups} from '@/lib/pages';
 import {supabase} from '@/lib/supabase';
-const products=[
- {name:'Wireless Headphones',category:'Electronics',price:2999,old:4999,off:'40%',img:'photo-1505740420928-5e560c06d30e'},
- {name:'Smart Watch Pro',category:'Electronics',price:3899,old:5999,off:'35%',img:'photo-1523275335684-37898b6baf30'},
- {name:'Everyday Sneakers',category:'Fashion',price:1999,old:3999,off:'50%',img:'photo-1542291026-7eec264c27ff'},
- {name:'Signature Eau de Parfum',category:'Beauty',price:1399,old:1999,off:'30%',img:'photo-1541643600914-78b084683601'},
- {name:'Classic Shoulder Bag',category:'Fashion',price:2299,old:4199,off:'45%',img:'photo-1584917865442-de89df76afd3'},
- {name:'Minimal Table Lamp',category:'Home',price:1799,old:2499,off:'28%',img:'photo-1507473885765-e6ed057f782c'},
- {name:'Ceramic Coffee Mug',category:'Kitchen',price:499,old:799,off:'37%',img:'photo-1514228742587-6b1558fcca3d'},
- {name:'Everyday Backpack',category:'Accessories',price:1499,old:2199,off:'32%',img:'photo-1553062407-98eeb64c6a62'},
- {name:'Studio Wireless Speaker',category:'Electronics',price:2499,old:3499,off:'29%',img:'photo-1608043152269-423dbba4e7e1'},
- {name:'Polarised Sunglasses',category:'Fashion',price:1199,old:1999,off:'40%',img:'photo-1511499767150-a48a237f0083'},
- {name:'Leather Analog Watch',category:'Fashion',price:2799,old:3999,off:'30%',img:'photo-1524592094714-0f0654e20314'},
- {name:'Modern Desk Chair',category:'Home',price:6499,old:8999,off:'28%',img:'photo-1505693416388-ac5ce068fe85'},
- {name:'Running Fitness Shoes',category:'Fitness',price:2199,old:3299,off:'33%',img:'photo-1460353581641-37baddab0fa2'},
- {name:'Skincare Essentials Set',category:'Beauty',price:999,old:1499,off:'33%',img:'photo-1608248543803-ba4f8c70ae0b'},
- {name:'Travel Water Bottle',category:'Fitness',price:599,old:899,off:'33%',img:'photo-1602143407151-7111542de6e8'},
- {name:'Mechanical Keyboard',category:'Electronics',price:3299,old:4499,off:'27%',img:'photo-1587829741301-dc798b83add3'},
- {name:'Premium Cotton Shirt',category:'Fashion',price:1299,old:1899,off:'32%',img:'photo-1598033129183-c4f50c736f10'},
- {name:'Decor Accent Vase',category:'Home',price:899,old:1299,off:'31%',img:'photo-1578500494198-246f612d3b3d'},
- {name:'Non-stick Cookware Set',category:'Kitchen',price:2499,old:3599,off:'31%',img:'photo-1556911220-e15b29be8c8f'},
- {name:'Classic Reading Lamp',category:'Home',price:1599,old:2299,off:'30%',img:'photo-1507473885765-e6ed057f782c'},
- {name:'Bluetooth Earbuds',category:'Electronics',price:1799,old:2699,off:'33%',img:'photo-1606220945770-b5b6c2c55bf1'},
- {name:'Weekend Duffel Bag',category:'Accessories',price:1899,old:2799,off:'32%',img:'photo-1553062407-98eeb64c6a62'},
- {name:'Classic White Trainers',category:'Fashion',price:1899,old:2899,off:'34%',img:'photo-1549298916-b41d501d3772'},
- {name:'Aroma Candle Set',category:'Home',price:749,old:1099,off:'32%',img:'photo-1603006905003-be475563bc59'},
- {name:'Stainless Steel Pan',category:'Kitchen',price:1199,old:1699,off:'29%',img:'photo-1556911220-e15b29be8c8f'},
- {name:'Daily Journal',category:'Books',price:399,old:599,off:'33%',img:'photo-1544947950-fa07a98d237f'},
- {name:'Yoga Mat Pro',category:'Fitness',price:999,old:1499,off:'33%',img:'photo-1592432678016-e910b452f9a2'},
- {name:'Compact Camera',category:'Electronics',price:12999,old:15999,off:'19%',img:'photo-1516035069371-29a1b244cc32'},
- {name:'Gold-tone Jewellery Set',category:'Fashion',price:1499,old:2199,off:'32%',img:'photo-1611652022419-a9419f74343d'},
- {name:'Soft Knit Throw',category:'Home',price:1099,old:1599,off:'31%',img:'photo-1600369671236-e74521d4b6ad'},
- {name:'Portable Power Bank',category:'Electronics',price:1499,old:2199,off:'32%',img:'photo-1609091839311-d5365f9ff1c5'},
- {name:'Wireless Charging Pad',category:'Electronics',price:899,old:1299,off:'31%',img:'photo-1586953208448-b95a79798f07'},
- {name:'Laptop Sleeve',category:'Accessories',price:799,old:1199,off:'33%',img:'photo-1555617981-dac3880eac6e'},
- {name:'Travel Organiser Set',category:'Accessories',price:699,old:999,off:'30%',img:'photo-1544816155-12df9643f363'},
- {name:'Classic Denim Jacket',category:'Fashion',price:2499,old:3499,off:'29%',img:'photo-1523398002811-999ca8dec234'},
- {name:'Everyday Crossbody Bag',category:'Fashion',price:1699,old:2499,off:'32%',img:'photo-1548036328-c9fa89d128fa'},
- {name:'Ceramic Planter Pair',category:'Home',price:899,old:1299,off:'31%',img:'photo-1485955900006-10f4d324d411'},
- {name:'Linen Cushion Covers',category:'Home',price:699,old:999,off:'30%',img:'photo-1584100936595-c0654b55a2e2'},
- {name:'LED Desk Light',category:'Home',price:1299,old:1899,off:'32%',img:'photo-1507473885765-e6ed057f782c'},
- {name:'Glass Water Carafe',category:'Kitchen',price:599,old:899,off:'33%',img:'photo-1513558161293-cdeb765edfd4'},
- {name:'Bamboo Serving Tray',category:'Kitchen',price:749,old:1099,off:'32%',img:'photo-1490312278390-ab64016e0aa9'},
- {name:'Insulated Lunch Box',category:'Kitchen',price:899,old:1299,off:'31%',img:'photo-1606787366850-de6330128bfc'},
- {name:'Face Care Travel Kit',category:'Beauty',price:799,old:1199,off:'33%',img:'photo-1608248543803-ba4f8c70ae0b'},
- {name:'Daily Moisture Lotion',category:'Beauty',price:549,old:799,off:'31%',img:'photo-1608248543803-ba4f8c70ae0b'},
- {name:'Scented Body Mist',category:'Beauty',price:699,old:999,off:'30%',img:'photo-1541643600914-78b084683601'},
- {name:'Resistance Band Set',category:'Fitness',price:499,old:799,off:'37%',img:'photo-1598289431512-b97b0917affc'},
- {name:'Adjustable Dumbbell',category:'Fitness',price:2499,old:3299,off:'24%',img:'photo-1583454110551-21f2fa2afe61'},
- {name:'Sports Gym Bag',category:'Fitness',price:1199,old:1799,off:'33%',img:'photo-1517836357463-d25dfeac3438'},
- {name:'Hardcover Planner',category:'Books',price:499,old:749,off:'33%',img:'photo-1517842645767-c639042777db'},
- {name:'Creative Sketchbook',category:'Books',price:349,old:499,off:'30%',img:'photo-1513364776144-60967b0f800f'},
- {name:'Classic Novel Set',category:'Books',price:999,old:1499,off:'33%',img:'photo-1544947950-fa07a98d237f'},
- {name:'Minimal Pendant Necklace',category:'Fashion',price:899,old:1399,off:'36%',img:'photo-1611652022419-a9419f74343d'},
- {name:'Leather Card Holder',category:'Accessories',price:599,old:899,off:'33%',img:'photo-1627123424574-724758594e93'},
- {name:'Polar Fleece Blanket',category:'Home',price:1299,old:1899,off:'32%',img:'photo-1600369671236-e74521d4b6ad'},
- {name:'Electric Kettle',category:'Kitchen',price:1499,old:2199,off:'32%',img:'photo-1570197788417-0e82375c9371'},
- {name:'Bluetooth Neckband',category:'Electronics',price:1299,old:1899,off:'32%',img:'photo-1505740420928-5e560c06d30e'},
- {name:'Travel Makeup Pouch',category:'Beauty',price:449,old:699,off:'36%',img:'photo-1596462502278-27bfdc403348'},
- {name:'Running Waist Pack',category:'Fitness',price:599,old:899,off:'33%',img:'photo-1553062407-98eeb64c6a62'},
- {name:'Tabletop Photo Frame',category:'Home',price:499,old:749,off:'33%',img:'photo-1513519245088-0e12902e5a38'},
- {name:'Stainless Steel Flask',category:'Kitchen',price:799,old:1199,off:'33%',img:'photo-1602143407151-7111542de6e8'}
-]
 const categories=[['Fashion','✦'],['Electronics','⌘'],['Home & Living','⌂'],['Kitchen','♨'],['Beauty & Care','✧'],['Fitness','↗'],['Books','▤'],['Accessories','＋']];
 const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
 export function StoreShell({children}:{children?:React.ReactNode}){
- const path=usePathname(); const [liveProducts,setLiveProducts]=useState<any[]>([]); const [productsLoading,setProductsLoading]=useState(!!supabase); const [productsError,setProductsError]=useState(''); const [cart,setCart]=useState(0); const [cartPulse,setCartPulse]=useState(false); const [cartNotice,setCartNotice]=useState(''); const [wishNotice,setWishNotice]=useState(''); const [wish,setWish]=useState<string[]>([]); const [query,setQuery]=useState(''); const [searchOpen,setSearchOpen]=useState(false); const [menu,setMenu]=useState(false); const [openDropdown,setOpenDropdown]=useState<'shop'|'categories'|null>(null); const [theme,setTheme]=useState<'light'|'dark'>('light'); const [deliveryLocation,setDeliveryLocation]=useState(''); const [locationOpen,setLocationOpen]=useState(false); const [locationInput,setLocationInput]=useState('');
+ const path=usePathname(); const [liveProducts,setLiveProducts]=useState<any[]>([]); const [productsLoading,setProductsLoading]=useState(!!supabase); const [productsError,setProductsError]=useState(!supabase?'The live catalogue is not configured. Product prices and stock are unavailable until the store database is connected.':''); const [cart,setCart]=useState(0); const [cartPulse,setCartPulse]=useState(false); const [cartNotice,setCartNotice]=useState(''); const [wishNotice,setWishNotice]=useState(''); const [wish,setWish]=useState<string[]>([]); const [query,setQuery]=useState(''); const [searchOpen,setSearchOpen]=useState(false); const [menu,setMenu]=useState(false); const [openDropdown,setOpenDropdown]=useState<'shop'|'categories'|null>(null); const [theme,setTheme]=useState<'light'|'dark'>('light'); const [deliveryLocation,setDeliveryLocation]=useState(''); const [locationOpen,setLocationOpen]=useState(false); const [locationInput,setLocationInput]=useState('');
  const [hasSession,setHasSession]=useState(false); const [isAdmin,setIsAdmin]=useState(false); const [accountPrompt,setAccountPrompt]=useState(false); const [slide,setSlide]=useState(0); const [slidePaused,setSlidePaused]=useState(false); const heroPointerStart=useRef<{x:number;y:number}|null>(null); const suppressHeroClick=useRef(false); const dropdownTimer=useRef<ReturnType<typeof setTimeout>|null>(null); const headerRef=useRef<HTMLElement|null>(null); const openMenu=(name:'shop'|'categories')=>{if(dropdownTimer.current)clearTimeout(dropdownTimer.current);setOpenDropdown(name)}; const scheduleMenuClose=()=>{if(dropdownTimer.current)clearTimeout(dropdownTimer.current);dropdownTimer.current=setTimeout(()=>setOpenDropdown(null),250)}; const isHome=path==='/'; useEffect(()=>{if(path!=='/'||slidePaused)return;const motion=window.matchMedia('(prefers-reduced-motion: reduce)');if(motion.matches)return;const advance=()=>{if(document.visibilityState==='visible')setSlide(v=>(v+1)%6)};const timer=window.setInterval(advance,5000);return()=>window.clearInterval(timer)},[path,slidePaused]); useEffect(()=>{supabase?.auth.getSession().then(({data})=>{setHasSession(!!data.session);setIsAdmin(data.session?.user?.app_metadata?.role==='admin')});const {data:listener}=supabase?.auth.onAuthStateChange((_event,session)=>{setHasSession(!!session);setIsAdmin(session?.user?.app_metadata?.role==='admin')})||{data:{subscription:null}};return()=>listener?.subscription?.unsubscribe()},[]); useEffect(()=>{let active=true;const load=async()=>{const {data}=await supabase?.auth.getSession()||{data:{session:null}};if(!data.session){if(active)setWish([]);return;}const response=await fetch('/api/account/wishlist',{headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store'});const payload=await response.json();if(active&&response.ok)setWish((payload.items||[]).map((row:any)=>row.product_id));};void load();const {data:listener}=supabase?.auth.onAuthStateChange(()=>{void load()})||{data:{subscription:null}};return()=>{active=false;listener?.subscription?.unsubscribe()}},[]); useEffect(()=>{setOpenDropdown(null);setMenu(false);setSearchOpen(false)},[path]); useEffect(()=>{if(path!=='/'||sessionStorage.getItem('aurix-account-prompt-seen'))return;const t=window.setTimeout(()=>{if(!localStorage.getItem('aurix-account-prompt-dismissed'))setAccountPrompt(true);sessionStorage.setItem('aurix-account-prompt-seen','1')},4200);return()=>window.clearTimeout(t)},[path]);  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpenDropdown(null);setMenu(false)}};const onOutside=(e:PointerEvent)=>{if(headerRef.current&&!headerRef.current.contains(e.target as Node)){setMenu(false);setOpenDropdown(null)}};window.addEventListener('keydown',onKey);document.addEventListener('pointerdown',onOutside);return()=>{window.removeEventListener('keydown',onKey);document.removeEventListener('pointerdown',onOutside)}},[]); useEffect(()=>{const saved=localStorage.getItem('aurix-theme');if(saved==='dark'||saved==='light')setTheme(saved);try{const rows=JSON.parse(localStorage.getItem('aurix-cart-v1')||'[]');setCart(rows.reduce((n:number,x:any)=>n+Number(x.quantity||0),0));}catch{}const refresh=(event?:Event)=>{try{const rows=JSON.parse(localStorage.getItem('aurix-cart-v1')||'[]');setCart(rows.reduce((n:number,x:any)=>n+Number(x.quantity||0),0));setCartPulse(true);window.setTimeout(()=>setCartPulse(false),650);if(event&&event.type==='aurix-cart-updated'){const last=rows[rows.length-1];if(last){setCartNotice((last.name||'Product')+' added to your cart');window.setTimeout(()=>setCartNotice(''),3000)}}}catch{setCart(0)}};window.addEventListener('aurix-cart-updated',refresh);window.addEventListener('storage',refresh);return()=>{window.removeEventListener('aurix-cart-updated',refresh);window.removeEventListener('storage',refresh)}},[]); useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem('aurix-theme',theme);},[theme]); useEffect(()=>{try{const saved=localStorage.getItem('aurix-delivery-pincode')||'';if(saved){setDeliveryLocation(saved);setLocationInput(saved)}}catch{}},[]);
  useEffect(()=>{let active=true;(async()=>{if(!supabase){setProductsLoading(false);return;}setProductsLoading(true);setProductsError('');try{const {data,error}=await supabase.from('products').select('id,name,slug,category_id,category:categories(name),price,compare_at_price,stock_quantity,availability_status,images').eq('status','active').eq('is_visible',true).is('archived_at',null).order('created_at',{ascending:false}).limit(60);if(error)throw error;if(active)setLiveProducts(data||[]);}catch{if(active)setProductsError('We could not load the catalogue. Please try again.');}finally{if(active)setProductsLoading(false);}})();return()=>{active=false}},[]);
- const storefrontProducts=supabase?liveProducts:products;
+ const storefrontProducts=liveProducts;
  const filtered=useMemo(()=>storefrontProducts.filter(p=>(p.name+' '+(typeof p.category==='string'?p.category:p.category?.name||'')).toLowerCase().includes(query.toLowerCase())),[query,liveProducts]);
  return <div className={'aurix-site'+(path==='/admin'?' aurix-admin-site':'')+(path.startsWith('/account')?' aurix-account-site':'')}>
   <div className="announcement"><span>✦ A NEW EXPERIENCE FOR EVERYONE AT AURIX ✦</span><span>AURIX COLLECTION · DISCOVER EVERYDAY FINDS</span></div>
