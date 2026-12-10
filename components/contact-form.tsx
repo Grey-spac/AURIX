@@ -8,7 +8,7 @@ export function ContactForm(){
  const [phone,setPhone]=useState('');
  const [topic,setTopic]=useState('General enquiry');
  const [message,setMessage]=useState('');
- const [privacyAccepted,setPrivacyAccepted]=useState(false);
+ const [privacyNoticeAcknowledged,setPrivacyAccepted]=useState(false);
  const [website,setWebsite]=useState('');
  const [busy,setBusy]=useState(false);
  const [status,setStatus]=useState('');
@@ -22,7 +22,7 @@ export function ContactForm(){
     method:'POST',
     headers:{'Content-Type':'application/json'},
     credentials:'same-origin',
-    body:JSON.stringify({name,email,phone,topic,message,privacyAccepted,website})
+    body:JSON.stringify({name,email,phone,topic,message,privacyNoticeAcknowledged,website})
    });
    const payload=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(payload.error||'Your message could not be submitted. Please try again.');
@@ -42,7 +42,7 @@ export function ContactForm(){
    <label>Reason for contacting *<select required value={topic} onChange={e=>setTopic(e.target.value)}><option>General enquiry</option><option>Product information</option><option>Order status</option><option>Shipping and delivery</option><option>Returns and refunds</option><option>Payment support</option><option>Feedback</option></select></label>
    <label className="contact-form-wide">Your message *<textarea required minLength={10} maxLength={3000} rows={5} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Tell us how we can help…"/></label>
    <div aria-hidden="true" style={{position:'absolute',left:'-10000px',width:1,height:1,overflow:'hidden'}}><label>Leave this field empty<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div>
-   <label className="contact-form-wide auth-privacy-ack"><input type="checkbox" required checked={privacyAccepted} onChange={e=>setPrivacyAccepted(e.target.checked)}/><span>I have read the <Link href="/privacy-policy" target="_blank">Privacy Notice</Link> and agree that AURIX may use these details to respond to my enquiry. This is not marketing consent.</span></label>
+   <label className="contact-form-wide auth-privacy-ack"><input type="checkbox" required checked={privacyNoticeAcknowledged} onChange={e=>setPrivacyAccepted(e.target.checked)}/><span>I have read the <Link href="/privacy-policy" target="_blank">Privacy Notice</Link>. I understand AURIX will use the details I submit to respond to this enquiry. This is not marketing consent.</span></label>
   </div>
   <button className="btn gold" type="submit" disabled={busy}>{busy?'Sending…':'Send enquiry →'}</button>
   {status&&<p className="contact-form-status" role="status" aria-live="polite">{status}</p>}
