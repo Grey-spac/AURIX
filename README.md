@@ -10,7 +10,7 @@ Responsive dark glassmorphism storefront, 30 SVG demo products, cart, Supabase A
 
 ## Checkout
 
-UPI checkout opens a UPI app using the selected VPA and sends an order request to AURIX on WhatsApp. The order remains pending until the business manually confirms payment. COD sends the order request to WhatsApp for confirmation. There is no payment gateway, automatic payment verification, or server-side order database yet. Do not treat a screenshot or customer's message as proof of payment; verify the transaction in the bank/UPI app.
+Checkout is disabled in this repository's preview mode. Product names, artwork and prices are samples, not live inventory or offers for sale. The preview has no checkout form, payment flow, WhatsApp order handoff, server-side order database or newsletter subscription. Do not accept orders or submit the sample catalogue to Google Merchant Center until real product data, payment processing, shipping and returns/refund terms are configured.
 
 ## Sign in
 
