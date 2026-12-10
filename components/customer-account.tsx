@@ -9,7 +9,7 @@ const countryCodes=[['+91','India (+91)'],['+1','United States/Canada (+1)'],['+
 
 export function CustomerAccount() {
   const [token,setToken]=useState('');
-  const [profile,setProfile]=useState({name:'',phone:'',countryCode:'+91',email:'',dateOfBirth:'',gender:'',interests:[] as string[],personalizationConsent:false,locationCity:'',locationState:'',locationCountry:''});
+  const [profile,setProfile]=useState({name:'',phone:'',countryCode:'+91',email:'',gender:'',interests:[] as string[],personalizationConsent:false,locationCity:'',locationState:'',locationCountry:''});
   const [message,setMessage]=useState('');
   const [busy,setBusy]=useState(false);
   const [locationBusy,setLocationBusy]=useState(false);
@@ -32,7 +32,7 @@ export function CustomerAccount() {
     const match=rawPhone.match(/^(\+\d{1,4})\s*(.*)$/);
     setProfile({
       name:payload.profile?.full_name||payload.customer?.full_name||'',phone:match?match[2]:rawPhone,countryCode:match?match[1]:'+91',
-      email:payload.email||'',dateOfBirth:payload.profile?.date_of_birth||'',gender:['female','male','transgender','other'].includes(payload.profile?.gender)?payload.profile.gender:(payload.profile?.gender?'other':''),
+      email:payload.email||'',gender:['female','male','transgender','other'].includes(payload.profile?.gender)?payload.profile.gender:(payload.profile?.gender?'other':''),
       interests:Array.isArray(payload.profile?.interests)?payload.profile.interests:[],
       personalizationConsent:payload.profile?.personalization_consent===true,
       locationCity:payload.profile?.location_city||'',locationState:payload.profile?.location_state||'',locationCountry:payload.profile?.location_country||''
@@ -44,7 +44,7 @@ export function CustomerAccount() {
     try{
       const phone=(profile.countryCode+' '+profile.phone.replace(/[^0-9]/g,'')).trim();
       const response=await fetch('/api/account',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({
-        name:profile.name,phone,countryCode:profile.countryCode,dateOfBirth:profile.dateOfBirth||null,gender:profile.gender||null,
+        name:profile.name,phone,countryCode:profile.countryCode,gender:profile.gender||null,
         interests:profile.interests,personalizationConsent:profile.personalizationConsent
       })});
       const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Unable to save profile.');
@@ -113,8 +113,7 @@ export function CustomerAccount() {
       <label>Full name *<input required minLength={2} maxLength={100} value={profile.name} onChange={e=>setProfile({...profile,name:e.target.value})}/></label>
       <label>Email address<input type="email" value={profile.email} disabled/></label>
       <label>Country code and phone number *<div className={styles.phoneRow}><select aria-label="Country calling code" value={profile.countryCode} onChange={e=>setProfile({...profile,countryCode:e.target.value})}>{countryCodes.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><input required inputMode="tel" minLength={6} maxLength={16} value={profile.phone} onChange={e=>setProfile({...profile,phone:e.target.value.replace(/[^0-9\s()-]/g,'')})} placeholder="9876543210"/></div></label>
-      {profileEnhancementsAvailable&&<><label>Date of birth (optional)<input type="date" max={new Date().toISOString().slice(0,10)} value={profile.dateOfBirth} onChange={e=>setProfile({...profile,dateOfBirth:e.target.value})}/><small>Used only for account preferences where permitted; never printed on invoices.</small></label>
-      <label>Gender (optional)<select value={profile.gender} onChange={e=>setProfile({...profile,gender:e.target.value})}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="transgender">Transgender</option><option value="other">Other</option></select></label>
+      {profileEnhancementsAvailable&&<><label>Gender (optional)<select value={profile.gender} onChange={e=>setProfile({...profile,gender:e.target.value})}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="transgender">Transgender</option><option value="other">Other</option></select></label>
       <fieldset className={styles.interestsField}><legend>Shopping interests (optional)</legend><p>Choose categories you would like to hear about.</p><div>{interestOptions.map(item=><label key={item}><input type="checkbox" checked={profile.interests.includes(item)} onChange={()=>toggleInterest(item)}/>{item}</label>)}</div><label className={styles.consentLine}><input type="checkbox" checked={profile.personalizationConsent} onChange={e=>setProfile({...profile,personalizationConsent:e.target.checked})}/>I agree to use these preferences to personalize relevant AURIX offers. I can change this anytime.</label></fieldset></>}
       {profileEnhancementsAvailable&&<section className={styles.locationCard}><div><b>Location (optional)</b><p>{[profile.locationCity,profile.locationState,profile.locationCountry].filter(Boolean).join(', ')||'Share an approximate location to help show relevant delivery and regional offers.'}</p><small>Your browser will ask permission. You can decline and continue shopping.</small></div><div className={styles.locationActions}><button type="button" className="btn" onClick={shareLocation} disabled={locationBusy||!token}>{locationBusy?'Checking…':'Use my current location'}</button><button type="button" className="btn" onClick={removeLocation} disabled={!token}>Remove saved location</button></div>{locationMessage&&<small role="status">{locationMessage}</small>}</section>}
       {!profileEnhancementsAvailable&&<p className={styles.profileMigrationNote}>Optional preferences and location sharing will become available after a secure database update. Your name, phone number and saved delivery addresses remain available.</p>}
