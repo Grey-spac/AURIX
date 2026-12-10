@@ -19,7 +19,7 @@ create table if not exists public.contact_inquiries (
   )),
   message text not null check (char_length(message) between 10 and 3000),
   privacy_notice_version text not null,
-  privacy_notice_accepted_at timestamptz not null,
+  privacy_notice_acknowledged_at timestamptz not null,
   status text not null default 'new' check (status in ('new', 'in_progress', 'contacted', 'closed')),
   created_at timestamptz not null default now()
 );
