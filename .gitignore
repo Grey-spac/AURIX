@@ -1,0 +1,16 @@
+node_modules\n.next\nout\n.env*\n!.env.example\n*.tsbuildinfo
+.vercel
+AURIX.zip
+node_modules
+
+# Local dependencies and generated files
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+AURIX.zip
+
+# Environment secrets
+.env
+.env.*
+!.env.example

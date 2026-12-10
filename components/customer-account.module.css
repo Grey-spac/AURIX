@@ -1,0 +1,24 @@
+.accountShell{max-width:1080px;margin-inline:auto;padding:clamp(20px,4vw,44px)!important;border:1px solid rgba(179,133,54,.2);border-radius:28px}.accountNav{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 28px;padding:10px;border:1px solid rgba(179,133,54,.18);border-radius:18px;background:rgba(255,255,255,.48)}.accountNav a{padding:10px 16px;border-radius:12px;color:#67563c;text-decoration:none;font-size:13px;font-weight:650;transition:background .2s ease,color .2s ease}.accountNav a:hover,.accountNav a[aria-current=page]{background:linear-gradient(110deg,#ffe69b,#dfa82d);color:#38280d}.profileForm{gap:18px}.profileForm input{min-height:48px;border-radius:12px;border:1px solid rgba(147,111,54,.24);padding:12px 14px;background:rgba(255,255,255,.82)}.securityCard{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:20px;padding:18px 20px;border:1px solid rgba(179,133,54,.2);border-radius:18px;background:rgba(255,250,238,.72)}.securityCard div{display:grid;gap:5px}.securityCard small{color:#756b5c}.securityCard a{white-space:nowrap}@media(max-width:640px){.accountShell{padding:18px!important;border-radius:18px}.accountNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.accountNav a{text-align:center;padding:11px 8px}.securityCard{align-items:flex-start;flex-direction:column}.securityCard a{width:100%;text-align:center}}
+.phoneRow{display:grid;grid-template-columns:minmax(145px,.8fr) minmax(0,1.2fr);gap:8px}
+.phoneRow select{min-width:0;min-height:48px;border:1px solid rgba(147,111,54,.24);border-radius:12px;padding:10px;background:rgba(255,255,255,.82)}
+.interestsField{grid-column:1/-1;min-width:0;margin:0;padding:16px;border:1px solid rgba(179,133,54,.2);border-radius:16px}
+.interestsField legend{padding:0 7px;font-weight:750}
+.interestsField p,.locationCard p{margin:5px 0 12px;color:#756b5c;font-size:12px}
+.interestsField>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.interestsField>div label,.consentLine{display:flex;align-items:center;gap:7px;font-size:12px}
+.interestsField input,.consentLine input{width:16px;height:16px;accent-color:#bd862b}
+.interestsField .consentLine{margin-top:15px;align-items:flex-start;line-height:1.5}
+.locationCard{grid-column:1/-1;display:grid;gap:8px;padding:16px;border:1px solid rgba(179,133,54,.2);border-radius:16px;background:rgba(255,250,238,.48)}
+.locationCard button{justify-self:start}
+.locationCard small{color:#756b5c;font-size:11px}
+html[data-theme="dark"] .phoneRow select,html[data-theme="dark"] .profileForm input,html[data-theme="dark"] .profileForm select{background:#20212a;color:#f5efe4;border-color:#ffffff2b}
+html[data-theme="dark"] .interestsField,html[data-theme="dark"] .locationCard{background:#22232d;border-color:#ffffff24;color:#f5efe4}
+html[data-theme="dark"] .interestsField p,html[data-theme="dark"] .locationCard p,html[data-theme="dark"] .locationCard small{color:#c9c0b2}
+@media(max-width:640px){.phoneRow{grid-template-columns:1fr 1fr}.interestsField>div{grid-template-columns:repeat(2,minmax(0,1fr))}.locationCard button{width:100%}}
+
+.avatarEditor{display:flex;align-items:center;gap:18px;margin:0 0 22px;padding:16px;border:1px solid rgba(179,133,54,.2);border-radius:18px;background:rgba(255,250,238,.48)}
+.avatarPreview{width:82px;height:82px;flex:0 0 82px;overflow:hidden;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(190,139,43,.55);background:linear-gradient(135deg,#ffe8a7,#c48b27);color:#38280d;font-size:30px;font-weight:800}
+.avatarPreview img{width:100%;height:100%;object-fit:cover}
+.avatarEditor>div:last-child{display:grid;gap:7px}.avatarEditor p{margin:0;color:#756b5c;font-size:12px;line-height:1.5}.avatarEditor small{font-size:11px;color:#756b5c}.avatarEditor .btn{justify-self:start;cursor:pointer}
+html[data-theme="dark"] .avatarEditor{background:#22232d;border-color:#ffffff24}html[data-theme="dark"] .avatarEditor p,html[data-theme="dark"] .avatarEditor small{color:#c9c0b2}
+@media(max-width:520px){.avatarEditor{align-items:flex-start;gap:12px}.avatarPreview{width:68px;height:68px;flex-basis:68px}}

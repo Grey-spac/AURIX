@@ -1,0 +1,61 @@
+name: Build AURIX Android app # branded launcher icon and native splash
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/android-app-apk-aab
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.ts"
+      - "android-web/**"
+      - "assets/**"
+      - "scripts/**"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install dependencies
+        run: npm install
+      - name: Prepare branded Android icon and splash assets
+        run: |
+          mkdir -p assets
+          node scripts/prepare-android-assets.mjs
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Generate native Android resources
+        run: npx capacitor-assets generate --android
+      - name: Sync Capacitor
+        run: npx cap sync android
+      - name: Build installable debug APK and release AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurix-android-apk-aab
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14

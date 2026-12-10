@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08090c" />
+    <meta name="color-scheme" content="dark" />
+    <title>AURIX — Shop Smarter</title>
+    <style>
+      :root{color-scheme:dark}
+      *{box-sizing:border-box}
+      html,body{height:100%;margin:0;background:#08090c;color:#f5f1e8;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+      main{min-height:100%;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+      .mark{width:64px;height:64px;object-fit:contain}
+      strong{font-size:24px;letter-spacing:.24em;font-weight:700}
+      p{margin:0;color:#b8ad98;font-size:14px}
+      .loader{width:34px;height:34px;border:2px solid #5b4a2d;border-top-color:#d5a64f;border-radius:50%;animation:spin .8s linear infinite}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      @media(prefers-reduced-motion:reduce){.loader{animation:none}}
+    </style>
+  </head>
+  <body>
+    <main aria-label="Opening AURIX storefront">
+      <strong>AURIX</strong>
+      <div class="loader" role="status" aria-label="Loading"></div>
+      <p>Opening your shopping experience…</p>
+    </main>
+    <script>
+      // The live storefront and Supabase-backed commerce remain the source of truth.
+      window.location.replace("https://aurix-space.vercel.app/");
+    </script>
+  </body>
+</html>
