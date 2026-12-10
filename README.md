@@ -24,3 +24,12 @@ Replace the 30 demo entries in `app.js` and their inline SVG illustrations as ne
 
 The project can be deployed as a static Vercel site. The GitHub connector currently has read-only access to `Grey-spac/AURIX`; publishing to that repo or its Vercel domain requires write access to the repository and the correct Vercel project/team scope.
 
+
+
+## Privacy and launch readiness
+
+- The privacy banner records optional analytics and advertising preferences in browser local storage. Both categories are off by default. This repository currently installs no optional analytics or advertising tags.
+- The shopping bag, demo catalogue and privacy choices are stored in the browser. No server-side order or newsletter database is connected.
+- The storefront is a preview: product names, artwork and prices are illustrative. Checkout and purchases are disabled until real products, prices, payment, shipping and refund information are configured.
+- Before production, confirm the actual data purposes, data processors, grievance contact, retention/deletion schedule and any parental-consent controls; have the final privacy notice and terms reviewed against the real business process.
+- Do not submit this demo catalogue to Google Merchant Center. Replace sample products/prices and publish actual shipping, returns and refund terms first.
