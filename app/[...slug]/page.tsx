@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import {getPageInfo,isKnownPageSlug} from '@/lib/pages';
 import {notFound} from 'next/navigation';
 import {StoreShell} from '@/components/store-shell';
@@ -18,6 +19,20 @@ import {CategoryProducts} from '@/components/category-products';
 import {StoreProductListing} from '@/components/store-product-listing';
 import {SearchResults} from '@/components/search-results';
 export const dynamicParams = true;
+
+export async function generateMetadata({params}:{params:Promise<{slug:string[]}>}):Promise<Metadata>{
+ const {slug}=await params;
+ if(!isKnownPageSlug(slug))return {title:'Page not found | AURIX',robots:{index:false,follow:false}};
+ const info=getPageInfo(slug);
+ const privateSections=new Set(['account','admin','cart','checkout','invoice','wishlist','callback','thank-you','login','register','forgot-password','reset-password']);
+ const isPrivate=privateSections.has(slug[0]);
+ return {
+  title:info.title,
+  description:info.description,
+  alternates:{canonical:'/'+slug.map(encodeURIComponent).join('/')},
+  ...(isPrivate?{robots:{index:false,follow:false}}:{})
+ };
+}
 export default async function DynamicPage({params}:{params:Promise<{slug:string[]}>}){
  const {slug}=await params; if(!isKnownPageSlug(slug)) notFound(); const info=getPageInfo(slug); const admin=slug[0]==='admin';
  const cards=admin?[

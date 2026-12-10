@@ -4,7 +4,7 @@ import { navGroups } from "@/lib/pages";
 
 export const revalidate = 3600;
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://aurix-space.vercel.app").replace(/\/$/, "");
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://aurix-space-aurix25.vercel.app").replace(/\/$/, "");
 const blocked = ["/api", "/admin", "/account", "/auth", "/callback", "/cart", "/checkout", "/invoice", "/search"];
 
 function isPublicPath(path: string) {
@@ -13,6 +13,7 @@ function isPublicPath(path: string) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (process.env.VERCEL_ENV !== "production") return [];
   const now = new Date();
   const urls = new Map<string, MetadataRoute.Sitemap[number]>();
   const add = (path: string, priority = 0.6, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "weekly") => {
