@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-DNS-Prefetch-Control", value: "on" },
+          { key: "Origin-Agent-Cluster", value: "?1" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
           { key: "X-Frame-Options", value: "DENY" },
