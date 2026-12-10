@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const dynamic = "force-dynamic";
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://aurix-space-aurix25.vercel.app").replace(/\/+$/, "");
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://aurix-space.vercel.app").replace(/\/+$/, "");
 const isProductionDeployment = process.env.VERCEL_ENV === "production";
 const structuredData = JSON.stringify([
   { "@context": "https://schema.org", "@type": "Organization", name: "AURIX", url: siteUrl, logo: siteUrl + "/legacy/assets/aurix-logo.png" },
