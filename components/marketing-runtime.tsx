@@ -97,6 +97,8 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
   const [consent, setConsent] = useState<Consent | null>(null);
   const [view, setView] = useState<ConsentView>(null);
   const [draft, setDraft] = useState<ConsentDraft>(DENIED);
+  const [receiptMessage, setReceiptMessage] = useState("");
+  const [savingChoices, setSavingChoices] = useState(false);
   const preferencesRef = useRef<HTMLElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -283,7 +285,10 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
     }
   }, [pathname, consent, config.ga4, config.googleTagManager, config.metaPixel]);
 
-  function saveChoices(next: ConsentDraft, action: ConsentAction) {
+  async function saveChoices(next: ConsentDraft, action: ConsentAction) {
+    if (savingChoices) return;
+    setSavingChoices(true);
+    setReceiptMessage("");
     const saved: Consent = { ...next, updatedAt: new Date().toISOString(), policyVersion: 3 };
     // Withdrawals should also clear common first-party identifiers where possible.
     // Third-party cookies and GTM custom storage still require vendor/container review.
@@ -299,33 +304,39 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
       // Keep the current session preference even where persistent storage is blocked.
     }
 
-    // The browser choice gates tags immediately. This request records a server receipt
-    // when the Supabase consent-ledger migration and server-only key are configured.
-    void fetch("/api/privacy/consent", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        visitorId: getConsentVisitorId(),
-        analytics: saved.analytics,
-        advertising: saved.advertising,
-        policyVersion: saved.policyVersion,
-        action,
-      }),
-    }).catch(() => undefined);
+    // Apply the visitor's choice immediately. A server receipt is separately confirmed below.
+    setConsent(saved);
+    setDraft(next);
 
     const revokedPreviouslyGrantedChoice =
       (consent?.analytics === true && next.analytics === false) ||
       (consent?.advertising === true && next.advertising === false);
 
-    setConsent(saved);
-    setDraft(next);
-    setView(null);
-
-    // A third-party script that has already executed cannot be reliably unloaded by
-    // removing its script element. A full reload applies the stored denied state before
-    // optional tags can be injected again. Only reload when the new choice was persisted.
-    if (persisted && revokedPreviouslyGrantedChoice) window.location.reload();
+    try {
+      const response = await fetch("/api/privacy/consent", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          visitorId: getConsentVisitorId(),
+          analytics: saved.analytics,
+          advertising: saved.advertising,
+          policyVersion: saved.policyVersion,
+          action,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result?.ok !== true || !result?.receipt_id) {
+        throw new Error(typeof result?.error === "string" ? result.error : "The server did not confirm a consent receipt.");
+      }
+      setReceiptMessage("Your preference is saved and the server receipt was recorded.");
+      setView(null);
+      if (persisted && revokedPreviouslyGrantedChoice) window.location.reload();
+    } catch {
+      setReceiptMessage("Your choice is applied in this browser, but the server receipt could not be confirmed. Please retry saving your preference.");
+    } finally {
+      setSavingChoices(false);
+    }
   }
 
   function closePreferences() {
