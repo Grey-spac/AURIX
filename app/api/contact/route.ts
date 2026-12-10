@@ -17,6 +17,7 @@ const allowedTopics = new Set([
 
 export async function POST(req: Request) {
   const origin = req.headers.get('origin');
+  if (Number(req.headers.get('content-length') || 0) > 12000) return NextResponse.json({ error: 'Request is too large.' }, { status: 413, headers: noStore });
   if (!origin) {
     return NextResponse.json({ error: 'A same-origin request is required.' }, { status: 403, headers: noStore });
   }
