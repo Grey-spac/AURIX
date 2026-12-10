@@ -9,25 +9,45 @@ type Consent = {
   analytics: boolean;
   advertising: boolean;
   updatedAt: string;
-  policyVersion: 2;
+  policyVersion: 3;
 };
 type ConsentDraft = Pick<Consent, "analytics" | "advertising">;
 type ConsentView = "banner" | "preferences" | null;
 
-const STORAGE_KEY = "aurix-consent-v2";
-const LEGACY_STORAGE_KEY = "aurix-consent-v1";
+const STORAGE_KEY = "aurix-consent-v3";
+const LEGACY_STORAGE_KEYS = ["aurix-consent-v2", "aurix-consent-v1"];
+const CONSENT_VISITOR_KEY = "aurix-privacy-visitor-v1";
+type ConsentAction = "accepted_all" | "rejected_optional" | "customized";
 const DENIED: ConsentDraft = { analytics: false, advertising: false };
 
 function readConsent(value: unknown): Consent | null {
   if (!value || typeof value !== "object") return null;
   const candidate = value as Record<string, unknown>;
-  if (typeof candidate.analytics !== "boolean" || typeof candidate.advertising !== "boolean") return null;
+  if (candidate.policyVersion !== 3 || typeof candidate.analytics !== "boolean" || typeof candidate.advertising !== "boolean") return null;
   return {
     analytics: candidate.analytics,
     advertising: candidate.advertising,
     updatedAt: typeof candidate.updatedAt === "string" ? candidate.updatedAt : new Date(0).toISOString(),
-    policyVersion: 2,
+    policyVersion: 3,
   };
+}
+
+function getConsentVisitorId(): string {
+  try {
+    const saved = localStorage.getItem(CONSENT_VISITOR_KEY);
+    if (saved && /^[a-zA-Z0-9_-]{16,80}$/.test(saved)) return saved;
+  } catch {
+    // Use a session-only identifier when browser storage is unavailable.
+  }
+  const generated = typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+  try {
+    localStorage.setItem(CONSENT_VISITOR_KEY, generated);
+  } catch {
+    // A receipt can still be attempted for this browser session.
+  }
+  return generated;
 }
 
 function consentMode(draft: ConsentDraft) {
@@ -115,18 +135,8 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
         }
       }
 
-      // Migrate the earlier consent record without changing the visitor's previous choice.
-      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacy) {
-        const parsed = readConsent(JSON.parse(legacy));
-        if (parsed) {
-          const migrated = { ...parsed, updatedAt: new Date().toISOString() };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-          setConsent(migrated);
-          setDraft({ analytics: migrated.analytics, advertising: migrated.advertising });
-          return;
-        }
-      }
+      // The notice version has changed. Do not carry old optional choices forward.
+      for (const legacyKey of LEGACY_STORAGE_KEYS) localStorage.removeItem(legacyKey);
     } catch {
       // If browser storage is unavailable or corrupt, ask for a fresh choice in this session.
     }
@@ -273,8 +283,8 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
     }
   }, [pathname, consent, config.ga4, config.googleTagManager, config.metaPixel]);
 
-  function saveChoices(next: ConsentDraft) {
-    const saved: Consent = { ...next, updatedAt: new Date().toISOString(), policyVersion: 2 };
+  function saveChoices(next: ConsentDraft, action: ConsentAction) {
+    const saved: Consent = { ...next, updatedAt: new Date().toISOString(), policyVersion: 3 };
     // Withdrawals should also clear common first-party identifiers where possible.
     // Third-party cookies and GTM custom storage still require vendor/container review.
     if (consent?.analytics && !next.analytics) clearFirstPartyCookies(["_ga", "_gid", "_gat", "_gac_", "AMP_"]);
@@ -283,11 +293,26 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
     let persisted = false;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      for (const legacyKey of LEGACY_STORAGE_KEYS) localStorage.removeItem(legacyKey);
       persisted = true;
     } catch {
       // Keep the current session preference even where persistent storage is blocked.
     }
+
+    // The browser choice gates tags immediately. This request records a server receipt
+    // when the Supabase consent-ledger migration and server-only key are configured.
+    void fetch("/api/privacy/consent", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        visitorId: getConsentVisitorId(),
+        analytics: saved.analytics,
+        advertising: saved.advertising,
+        policyVersion: saved.policyVersion,
+        action,
+      }),
+    }).catch(() => undefined);
 
     const revokedPreviouslyGrantedChoice =
       (consent?.analytics === true && next.analytics === false) ||
@@ -377,9 +402,9 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
           <input type="checkbox" checked={draft.advertising} onChange={(event) => setDraft((old) => ({ ...old, advertising: event.target.checked }))} />
         </label>
         <div className="aurix-consent-actions">
-          <button className="btn" type="button" onClick={() => saveChoices(DENIED)}>Reject optional</button>
-          <button className="btn" type="button" onClick={() => saveChoices(draft)}>Save choices</button>
-          <button className="btn gold" type="button" onClick={() => saveChoices({ analytics: true, advertising: true })}>Accept all</button>
+          <button className="btn" type="button" onClick={() => saveChoices(DENIED, "rejected_optional")}>Reject optional</button>
+          <button className="btn" type="button" onClick={() => saveChoices(draft, "customized")}>Save choices</button>
+          <button className="btn gold" type="button" onClick={() => saveChoices({ analytics: true, advertising: true }, "accepted_all")}>Accept all</button>
         </div>
         <p className="aurix-consent-links"><Link href="/privacy-policy">Privacy notice</Link><span>·</span><Link href="/cookie-policy">Cookie policy</Link></p>
       </section>
@@ -391,9 +416,9 @@ export function MarketingRuntime({ config }: { config: PublicMarketingRuntime })
       <div className="aurix-consent-heading"><span className="aurix-consent-mark" aria-hidden="true">✦</span><div><strong id="aurix-consent-banner-title">Your privacy choices</strong><small>AURIX · YOUR CONTROL, YOUR CHOICE</small></div></div>
       <p className="aurix-consent-copy">Essential storage keeps the store working. Optional analytics and advertising technologies are off until you choose. You can change your choice later from <b>Cookie preferences</b> in the footer.</p>
       <div className="aurix-consent-actions">
-        <button className="btn" type="button" onClick={() => saveChoices(DENIED)}>Reject optional</button>
+        <button className="btn" type="button" onClick={() => saveChoices(DENIED, "rejected_optional")}>Reject optional</button>
         <button className="btn" type="button" onClick={() => { setDraft(DENIED); setView("preferences"); }}>Customize</button>
-        <button className="btn gold" type="button" onClick={() => saveChoices({ analytics: true, advertising: true })}>Accept all</button>
+        <button className="btn gold" type="button" onClick={() => saveChoices({ analytics: true, advertising: true }, "accepted_all")}>Accept all</button>
       </div>
       <p className="aurix-consent-links"><Link href="/privacy-policy">Privacy notice</Link><span>·</span><Link href="/cookie-policy">Cookie policy</Link></p>
     </aside>;

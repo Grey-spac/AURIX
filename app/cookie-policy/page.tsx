@@ -31,6 +31,7 @@ export default function CookiePolicy() {
 
       <h2>4. Your choices</h2>
       <p>On your first visit, choose <b>Accept all</b>, <b>Reject optional</b> or <b>Customize</b>. In Customize, Analytics and Advertising can be managed separately. Essential storage remains active. To revisit or withdraw an optional choice, select <b>Cookie preferences</b> in the website footer. Your choice is saved in this browser; clearing browser storage or using a different browser/device may cause the question to appear again.</p>
+      <p>When you save a choice, the website also attempts to send a minimal receipt to its same-origin privacy endpoint. If the Supabase migration and server-only database key are configured, that receipt stores a random browser reference, the selected categories, notice version, action and server timestamp. It does not store an IP address, browser user-agent, email address or phone number. If receipt storage is not configured, your browser choice still applies to tag loading, but a server-side receipt is not created.</p>
 
       <h2>5. Third-party technologies</h2>
       <p>When optional tags are enabled, the relevant third-party provider may set or read cookies or use similar identifiers under its own terms. Read <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google's partner-site data disclosure</a>, <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a> and <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Meta's Privacy Policy</a>.</p>
@@ -42,7 +43,7 @@ export default function CookiePolicy() {
       <p>You can clear cookies and local/session storage using your browser settings. Clearing essential storage may sign you out, empty your cart or remove saved privacy choices. Browser-level blocking may also affect checkout or account features.</p>
 
       <p>For more information about personal data, purposes, providers and privacy requests, read the <Link href="/privacy-policy">Privacy Notice</Link> or visit <Link href="/grievance-redressal">Grievance Redressal</Link>.</p>
-      <p className="policy-note">The list of optional tags depends on the production configuration. The operator must maintain an inventory of all scripts and cookies actually deployed, including every tag inside Google Tag Manager, and update this policy when that inventory changes.</p>
+      <p className="policy-note">The list of optional tags depends on the production configuration. The operator must maintain an inventory of all scripts and cookies actually deployed, including every tag inside Google Tag Manager, and update this policy when that inventory changes. A consent receipt does not replace review of the actual tags, vendor settings or consent signals.</p>
     </article>
   </StoreShell>;
 }

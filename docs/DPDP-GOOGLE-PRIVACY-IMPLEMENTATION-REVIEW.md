@@ -88,3 +88,35 @@ This is a source-code improvement and implementation checklist, not a legal opin
 - Static checks passed for the consent version, reject/customize/accept actions, footer preferences entry, removal of the account-page privacy-settings card, removal of the unused consent-unaware analytics component, and grievance route mapping.
 - The full `npm ci` attempt did not complete because the execution environment could not complete package/network access. As a result, the full TypeScript check and Next.js production build are **not verified**; a global `tsc` invocation reports missing Next.js/React/Supabase module type declarations because dependencies were not installed.
 - This local Next.js source tree is not yet committed to `Grey-spac/AURIX`. At review time, the target GitHub branch contains a separate static-preview project (`package.json` runs `node server.mjs`), while this recovered project is `aurix-storefront-next` and requires Next.js 15 / Node.js 22. The Vercel `aurix` project is linked to `Aurix-Space/Aurix`, not `Grey-spac/AURIX`. Do not claim a branch commit or Vercel preview until the recovered Next.js tree has been transferred to the requested branch and a deployment has built successfully.
+
+
+## 8. Main-branch implementation update — 10 December 2026
+
+The following source changes have been added to the requested `Grey-spac/AURIX` repository:
+
+- Consent notice version 3 requires a fresh choice after the notice update; v1/v2 browser records are not silently migrated into a new opt-in.
+- A same-origin `POST /api/privacy/consent` endpoint validates the choice and records the selected categories, action, notice version, an opaque random browser reference and a server timestamp when Supabase is configured.
+- `supabase/migrations/20261210000000_privacy_consent_records.sql` creates the receipt table, enables row-level security and denies direct access to browser roles. The route uses only the server-side `SUPABASE_SECRET_KEY`.
+- The receipt intentionally excludes IP address, browser user-agent, email address and phone number. It is not a complete consent-management platform, does not prove every processing purpose has a valid legal basis, and does not enable server-side Meta Conversions API.
+- The migration still needs to be applied to the intended Supabase project. Until it is applied and the Vercel server-only key is configured, browser choices still gate optional tags but no server receipt is created.
+- Privacy and cookie notices describe the receipt fields, conditional storage and limitation. The grievance content gives a usable published email route without inventing a named officer or arbitrary response SLA.
+- The first main-branch update added site/product/page metadata, canonical URLs, preview no-index/robots controls, security response headers and mobile layout overrides.
+
+### DPDP commencement timing
+
+The commencement notification G.S.R. 843(E), dated 13 November 2025, phases the DPDP Act. The one-year provisions commenced on 13 November 2026; the main provisions listed for eighteen months are scheduled to commence on 13 May 2027. The Digital Personal Data Protection Rules, 2025 (G.S.R. 846(E)) follow a similar phase-in: Rule 4 commenced on 13 November 2026, while Rules 3, 5–16, 22 and 23 are scheduled for 13 May 2027. Rule 4 concerns Consent Manager registration and obligations; this website's receipt endpoint does not make AURIX a registered Consent Manager and does not claim to provide that service.
+
+Primary instruments:
+- DPDP Act commencement notification, G.S.R. 843(E): https://egazette.gov.in/WriteReadData/2025/267647.pdf
+- DPDP Rules, 2025, G.S.R. 846(E): https://egazette.gov.in/WriteReadData/2025/267650.pdf
+
+### Outstanding operator and deployment work
+
+- Apply the new Supabase migration to the correct database and test receipt insertion, browser-role denial and the deletion/retention lifecycle.
+- Define and enforce the actual retention schedule for accounts, orders, consent receipts, support data, backups and logs. The code does not invent a fixed retention period.
+- Complete age handling and verifiable parental-consent controls before enabling processing of children's personal data where required.
+- Verify the business/controller identity, monitored privacy contact, processor agreements, data locations, actual GTM container contents, Google/Meta settings and public merchant policies.
+- Run `npm ci`, full TypeScript checking, the production build, accessibility/mobile checks, Tag Assistant and browser network consent tests against the actual preview and production configurations.
+- Review all business claims, actual prices/stock, shipping serviceability, returns/refunds, order/payment behavior and Supabase environment configuration before enabling production commerce.
+
+The existing Vercel project `aurix-space` was confirmed linked to `Aurix-Space/Aurix`, not `Grey-spac/AURIX`. A preview of this repository must use an explicit Git source or a corrected Vercel Git link. The repo requires Node `22.x`; the existing Vercel project reported Node `26.x`, so use Node `22.x` for the preview build. No production deployment or database migration is performed by this commit.
