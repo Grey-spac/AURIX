@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return <StoreShell>
-    <div className="page-hero glass"><div><span className="eyebrow">✦ YOUR PRIVACY MATTERS</span><h1>Privacy Notice</h1><p>Clear information about the personal data used to operate AURIX and your choices.</p><small>Last updated: 10 December 2026</small></div><img src="/brand/aurix-icon.png" alt="AURIX" /></div>
+    <div className="page-hero glass"><div><span className="eyebrow">✦ YOUR PRIVACY MATTERS</span><h1>Privacy Notice</h1><p>Clear information about the personal data used to operate AURIX and your choices.</p><small>Last updated: 10 December 2026</small></div><img src="/brand/aurix-icon.png?v=20261210" alt="AURIX" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src="/favicon.svg";}} /></div>
     <article className="content-panel glass legal-content">
       <p><b>About this notice</b></p>
       <p>This notice describes the data practices visible in the current AURIX website build. It should be read with the <Link href="/cookie-policy">Cookie Policy</Link>, <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>, and the store's <Link href="/contact">contact details</Link>. The operator must keep this notice aligned with the integrations, vendors and business processes actually enabled in production.</p>
