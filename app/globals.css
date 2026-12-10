@@ -4338,3 +4338,55 @@ html[data-theme="dark"] .aurix-consent-always,html[data-theme="dark"] .aurix-con
 .auth-form-grid .auth-privacy-ack input{width:17px;min-width:17px;height:17px;margin:2px 0 0;accent-color:#9b6b1d}
 .auth-form-grid .auth-privacy-ack span{display:block}
 .auth-form-grid .auth-privacy-ack a{text-decoration:underline;text-underline-offset:3px;color:var(--gold,#9b6b1d)}
+
+
+/* Privacy controls: keep consent choices usable on small viewports. */
+.aurix-consent-panel {
+  box-sizing: border-box;
+  max-width: min(680px, calc(100vw - 24px));
+}
+.aurix-consent-preferences {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 650px) {
+  .aurix-consent-backdrop {
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .aurix-consent-panel {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .aurix-consent-preferences {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 18px 14px;
+  }
+  .aurix-consent-category {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+  }
+  .aurix-consent-category span:first-child { min-width: 0; }
+  .aurix-consent-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .aurix-consent-actions button {
+    width: 100%;
+    min-height: 44px;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurix-consent-backdrop,
+  .aurix-consent-preferences { animation: none !important; }
+}
