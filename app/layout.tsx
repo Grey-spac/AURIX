@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   applicationName: "AURIX",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "AURIX", statusBarStyle: "default" },
-  icons: { icon: "/brand/aurix-favicon.png", apple: "/brand/aurix-icon.png" },
+  icons: {\n    icon: [{ url: "/brand/aurix-favicon.png?v=20261210", type: "image/png", sizes: "512x512" }, { url: "/favicon.svg", type: "image/svg+xml" }],\n    shortcut: "/brand/aurix-favicon.png?v=20261210",\n    apple: [{ url: "/brand/aurix-icon.png?v=20261210", sizes: "512x512", type: "image/png" }],\n  },
   openGraph: {
     title: "AURIX | Thoughtful Finds for Everyday",
     description: "Explore everyday finds across fashion, electronics, home, kitchen and lifestyle.",
